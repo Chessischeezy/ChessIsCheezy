@@ -27,18 +27,71 @@
 </head>
 <body>
   <h3>Chess Is Cheezy</h3>
+  <div id="status">White to move</div>
   <div id="board"></div>
 
   <script type="module">
     import { Chessground } from "https://cdn.jsdelivr.net/npm/chessground@9.2.1/+esm";
+    import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 
-    const cg = Chessground(document.getElementById("board"), {
-      fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    const chess = new Chess();
+    const statusEl = document.getElementById("status");
+
+    function getLegalDests() {
+      const dests = new Map();
+      for (const m of chess.moves({ verbose: true })) {
+        if (!dests.has(m.from)) dests.set(m.from, []);
+        dests.get(m.from).push(m.to);
+      }
+      return dests;
+    }
+
+    function updateStatus() {
+      if (chess.isCheckmate()) {
+        statusEl.textContent = `Checkmate — ${chess.turn() === "w" ? "Black" : "White"} wins`;
+      } else if (chess.isDraw()) {
+        statusEl.textContent = "Draw";
+      } else {
+        statusEl.textContent = `${chess.turn() === "w" ? "White" : "Black"} to move`;
+      }
+    }
+
+    let cg;
+
+    function syncBoard() {
+      cg.set({
+        fen: chess.fen(),
+        turnColor: chess.turn() === "w" ? "white" : "black",
+        movable: {
+          free: false,
+          color: chess.turn() === "w" ? "white" : "black",
+          dests: chess.isGameOver() ? new Map() : getLegalDests(),
+          events: {
+            after: (from, to) => {
+              const move = chess.move({ from, to, promotion: "q" });
+              if (!move) {
+                syncBoard();
+                return;
+              }
+              console.log(chess.pgn());
+              syncBoard();
+            }
+          }
+        }
+      });
+      updateStatus();
+    }
+
+    cg = Chessground(document.getElementById("board"), {
+      fen: chess.fen(),
       movable: {
-        free: true,
-        color: "both"
+        free: false,
+        color: "white",
+        dests: getLegalDests()
       }
     });
+
+    syncBoard();
   </script>
 </body>
 </html>
