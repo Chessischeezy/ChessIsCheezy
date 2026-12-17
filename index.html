@@ -19,6 +19,24 @@
       align-items: center;
       gap: 12px;
     }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #47443d;
+      background: #2b2925;
+      color: #f0eee9;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     #board {
       width: min(92vw, 640px);
       height: min(92vw, 640px);
@@ -27,6 +45,10 @@
 </head>
 <body>
   <h3>Chess Is Cheezy</h3>
+  <div class="controls">
+    <button id="undoBtn" disabled>Undo</button>
+    <button id="resetBtn">Reset</button>
+  </div>
   <div id="status">White to move</div>
   <div id="board"></div>
 
@@ -36,6 +58,11 @@
 
     const chess = new Chess();
     const statusEl = document.getElementById("status");
+    const undoBtn = document.getElementById("undoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let moveCount = 0;
+    let cg;
 
     function getLegalDests() {
       const dests = new Map();
@@ -52,11 +79,14 @@
       } else if (chess.isDraw()) {
         statusEl.textContent = "Draw";
       } else {
-        statusEl.textContent = `${chess.turn() === "w" ? "White" : "Black"} to move`;
+        const checkTag = chess.inCheck() ? " (Check)" : "";
+        statusEl.textContent = `${chess.turn() === "w" ? "White" : "Black"} to move${checkTag}`;
       }
     }
 
-    let cg;
+    function syncControls() {
+      undoBtn.disabled = moveCount <= 0;
+    }
 
     function syncBoard() {
       cg.set({
@@ -73,7 +103,8 @@
                 syncBoard();
                 return;
               }
-              console.log(chess.pgn());
+              moveCount++;
+              syncControls();
               syncBoard();
             }
           }
@@ -81,6 +112,22 @@
       });
       updateStatus();
     }
+
+    undoBtn.addEventListener("click", () => {
+      if (moveCount <= 0) return;
+      const undone = chess.undo();
+      if (!undone) return;
+      moveCount--;
+      syncControls();
+      syncBoard();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      chess.reset();
+      moveCount = 0;
+      syncControls();
+      syncBoard();
+    });
 
     cg = Chessground(document.getElementById("board"), {
       fen: chess.fen(),
@@ -91,6 +138,7 @@
       }
     });
 
+    syncControls();
     syncBoard();
   </script>
 </body>
