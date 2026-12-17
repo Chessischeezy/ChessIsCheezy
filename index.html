@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chessground Starter</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.base.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.brown.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessground@9.2.1/assets/chessground.cburnett.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #181714;
+      color: #f0eee9;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    #board {
+      width: min(90vw, 440px);
+      height: min(90vw, 440px);
+    }
+  </style>
+</head>
+<body>
+  <h3>Chessground Starter</h3>
+  <div id="board"></div>
+
+  <script type="module">
+    import { Chessground } from "https://cdn.jsdelivr.net/npm/chessground@9.2.1/+esm";
+
+    const cg = Chessground(document.getElementById("board"), {
+      fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      movable: {
+        free: true,
+        color: "both"
+      }
+    });
+  </script>
+</body>
+</html>
